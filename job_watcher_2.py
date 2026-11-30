@@ -52,10 +52,13 @@ SOURCES = [
     {"company": "Broadcom", "type": "workday", "host": "broadcom.wd1.myworkdayjobs.com", "tenant": "broadcom", "site": "External_Career"},
     {"company": "KLA",      "type": "workday", "host": "kla.wd1.myworkdayjobs.com",      "tenant": "kla",      "site": "Search"},
 
-    {"company": "Qualcomm",  "type": "eightfold", "base": "https://careers.qualcomm.com",       "domain": "qualcomm.com"},
-    {"company": "Microsoft", "type": "eightfold", "base": "https://apply.careers.microsoft.com", "domain": "microsoft.com"},
+    # Qualcomm ו-Microsoft חוסמים לפעמים שרתי ענן (403). מנסים כמה כתובות לפי הסדר.
+    {"company": "Qualcomm", "type": "eightfold", "domain": "qualcomm.com",
+     "bases": ["https://careers.qualcomm.com"]},
+    {"company": "Microsoft", "type": "microsoft"},
 
     {"company": "Amazon", "type": "amazon"},
+    {"company": "Mobileye", "type": "lever", "account": "mobileye", "api": "https://api.eu.lever.co"},
 
     {"company": "Google", "type": "links",
      "urls": ["https://www.google.com/about/careers/applications/jobs/results/?q=student&location=Israel",
@@ -67,26 +70,16 @@ SOURCES = [
               "https://jobs.apple.com/en-il/search?location=israel-ISR&key=intern"],
      "pattern": r'href="(/en-il/details/[^"?#]+)',
      "prefix": "https://jobs.apple.com"},
-    {"company": "Meta", "type": "links",
-     "urls": ["https://www.metacareers.com/jobs?q=student&offices[0]=Tel%20Aviv%2C%20Israel"],
-     "pattern": r'href="(/jobs/\d+/?)"',
-     "prefix": "https://www.metacareers.com"},
-    {"company": "Mobileye", "type": "links",
-     "urls": ["https://careers.mobileye.com/jobs?search=student"],
-     "pattern": r'href="((?:https://careers\.mobileye\.com)?/jobs/[^"?#]+)"',
-     "prefix": "https://careers.mobileye.com"},
+    # אלביט - אתר SuccessFactors: עמוד חיפוש רגיל
     {"company": "Elbit", "type": "links",
-     "urls": ["https://elbitsystemscareer.com/search-results/?keyword=%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98"],
-     "pattern": r'href="([^"]*(?:job|position|משרה)[^"]*)"',
+     "urls": ["https://elbitsystemscareer.com/search/?q=%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98&sortColumn=referencedate&sortDirection=desc",
+              "https://elbitsystemscareer.com/search/?q=student&sortColumn=referencedate&sortDirection=desc"],
+     "pattern": r'href="(/job/[^"]+/\d+/?)"',
+     "loc_pattern": r'class="jobLocation[^"]*"[^>]*>(.*?)</span>',
      "prefix": "https://elbitsystemscareer.com"},
-    {"company": "Rafael", "type": "links",
-     "urls": ["https://career.rafael.co.il/?s=%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98"],
-     "pattern": r'href="([^"]*(?:job|position|career)[^"]*)"',
-     "prefix": "https://career.rafael.co.il"},
-    {"company": "IAI", "type": "links",
-     "urls": ["https://jobs.iai.co.il/?s=%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98"],
-     "pattern": r'href="([^"]*(?:job|position|career)[^"]*)"',
-     "prefix": "https://jobs.iai.co.il"},
+
+    # לא נתמכים כרגע (האתר נטען רק בדפדפן או חוסם בקשות אוטומטיות):
+    # Meta (metacareers.com), Rafael (career.rafael.co.il), IAI (jobs.iai.co.il)
 ]
 
 # ---------------------------------------------------------------------------
@@ -145,7 +138,7 @@ def is_relevant(job, cfg):
     title = job.get("title", "")
     desc = job.get("description", "")
     loc = job.get("location", "")
-    if not has_any(title, STUDENT_WORDS):
+    if not (has_any(title, STUDENT_WORDS) or has_any(job.get("commitment", ""), STUDENT_WORDS)):
         return False
     if has_any(title, EXCLUDE_WORDS):
         return False
@@ -154,7 +147,7 @@ def is_relevant(job, cfg):
     # תחום: מילת חשמל בכותרת או בתיאור. אם אין תיאור בכלל - נותנים ליהנות מהספק.
     if not has_any(title + " " + desc, EE_WORDS) and desc:
         return False
-    if cfg.get("only_center", True) and loc:
+    if cfg.get("only_center", True) and loc and not re.fullmatch(r"\s*\d+\s+locations?\s*", loc, re.I):
         l = norm(loc)
         if has_any(l, CENTER_LOCATIONS):
             return True
@@ -201,12 +194,44 @@ def strip_tags(s):
 # ---------------------------------------------------------------------------
 # מתאמים לכל סוג אתר. כל אחד מחזיר רשימת dict: id, title, url, location, description
 # ---------------------------------------------------------------------------
+ISRAEL_WORDS = ["israel", "ישראל"]
+
+
+def _workday_israel_facets(facets):
+    """מחפש בפילטרים של Workday את הערכים של ישראל (מדינה עדיף על ערים)."""
+    found = {}
+
+    def walk(items, param=None):
+        for f in items or []:
+            p = f.get("facetParameter") or param
+            if f.get("values"):
+                walk(f["values"], p)
+            desc = (f.get("descriptor") or "").lower()
+            if f.get("id") and p and any(w in desc for w in ISRAEL_WORDS):
+                found.setdefault(p, []).append(f["id"])
+    walk(facets)
+    for key in found:
+        if "country" in key.lower():
+            return {key: found[key]}
+    if found:
+        k = next(iter(found))
+        return {k: found[k]}
+    return None
+
+
 def fetch_workday(src):
-    api = f"https://{src['host']}/wday/cxs/{src['tenant']}/{src['site']}/jobs"
+    base = f"https://{src['host']}/wday/cxs/{src['tenant']}/{src['site']}"
+    api = base + "/jobs"
+    first = json.loads(http(api, {"appliedFacets": {}, "limit": 1, "offset": 0, "searchText": ""}))
+    facet = _workday_israel_facets(first.get("facets"))
+    if facet:
+        searches = [(facet, "student"), (facet, "intern"), (facet, "סטודנט")]
+    else:
+        searches = [({}, "student israel"), ({}, "intern israel")]
     jobs = {}
-    for q in ("student israel", "intern israel"):
-        for offset in (0, 20, 40):
-            res = json.loads(http(api, {"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": q}))
+    for applied, q in searches:
+        for offset in range(0, 100, 20):
+            res = json.loads(http(api, {"appliedFacets": applied, "limit": 20, "offset": offset, "searchText": q}))
             posts = res.get("jobPostings", [])
             for p in posts:
                 path = p.get("externalPath", "")
@@ -216,28 +241,99 @@ def fetch_workday(src):
                     "url": f"https://{src['host']}/{src['site']}{path}",
                     "location": p.get("locationsText", ""),
                     "description": "",
+                    "_detail": base + path,
                 }
             if len(posts) < 20:
                 break
-    return list(jobs.values())
+    out = list(jobs.values())
+    # "2 Locations" וכדומה: מביאים את הרשימה המלאה של המיקומים מעמוד המשרה
+    lookups = 0
+    for j in out:
+        if re.search(r"\d+\s+locations?", j["location"], re.I) and has_any(j["title"], STUDENT_WORDS) and lookups < 30:
+            lookups += 1
+            try:
+                info = json.loads(http(j["_detail"])).get("jobPostingInfo", {})
+                locs = [info.get("location", "")] + list(info.get("additionalLocations") or [])
+                j["location"] = "; ".join(l for l in locs if l)
+            except Exception:
+                j["location"] = "Israel"  # לא הצלחנו לבדוק - עדיף לא לפספס
+        j.pop("_detail", None)
+    return out
+
+
+BROWSER_JSON = {"Accept": "application/json, text/plain, */*", "Sec-Fetch-Mode": "cors",
+                "Sec-Fetch-Site": "same-origin", "X-Requested-With": "XMLHttpRequest"}
 
 
 def fetch_eightfold(src):
-    jobs = {}
-    for q in ("student", "intern"):
-        url = (f"{src['base']}/api/apply/v2/jobs?domain={src['domain']}"
-               f"&query={q}&location=Israel&start=0&num=50&sort_by=timestamp")
-        res = json.loads(http(url, headers={"Accept": "application/json"}))
-        for p in res.get("positions", []):
-            jid = str(p.get("id"))
-            jobs[jid] = {
-                "id": f"{src['company']}:{jid}",
-                "title": p.get("name", ""),
-                "url": p.get("canonicalPositionUrl") or f"{src['base']}/careers?pid={jid}&domain={src['domain']}",
-                "location": p.get("location", "") or ", ".join(p.get("locations", []) or []),
-                "description": strip_tags(p.get("job_description", ""))[:2000],
-            }
-    return list(jobs.values())
+    last_err = None
+    for base in src["bases"]:
+        try:
+            jobs = {}
+            for q in ("student", "intern"):
+                url = (f"{base}/api/apply/v2/jobs?domain={src['domain']}"
+                       f"&query={q}&location=Israel&start=0&num=50&sort_by=timestamp")
+                hdr = dict(BROWSER_JSON, Referer=f"{base}/careers?query={q}&location=Israel&domain={src['domain']}")
+                res = json.loads(http(url, headers=hdr))
+                for p in res.get("positions", []):
+                    jid = str(p.get("id"))
+                    jobs[jid] = {
+                        "id": f"{src['company']}:{jid}",
+                        "title": p.get("name", ""),
+                        "url": p.get("canonicalPositionUrl") or f"{base}/careers?pid={jid}&domain={src['domain']}",
+                        "location": p.get("location", "") or ", ".join(p.get("locations", []) or []),
+                        "description": strip_tags(p.get("job_description", ""))[:2000],
+                    }
+            return list(jobs.values())
+        except Exception as e:
+            last_err = e
+    raise last_err
+
+
+def fetch_microsoft(src):
+    """מנסה את ה-API הישן של Microsoft ואז את החדש (Eightfold)."""
+    errors = []
+    try:
+        jobs = {}
+        for q in ("student", "intern"):
+            url = ("https://gcsservices.careers.microsoft.com/search/api/v1/search?"
+                   + urllib.parse.urlencode({"q": q, "lc": "Israel", "l": "en_us", "pg": 1, "pgSz": 50, "o": "Recent"}))
+            res = json.loads(http(url, headers=dict(BROWSER_JSON, Referer="https://jobs.careers.microsoft.com/")))
+            for p in (res.get("operationResult", {}).get("result", {}) or {}).get("jobs", []):
+                jid = str(p.get("jobId"))
+                props = p.get("properties", {}) or {}
+                jobs[jid] = {"id": f"Microsoft:{jid}", "title": p.get("title", ""),
+                             "url": f"https://jobs.careers.microsoft.com/global/en/job/{jid}",
+                             "location": "; ".join(props.get("locations", []) or []),
+                             "description": strip_tags(props.get("description", ""))[:2000]}
+        return list(jobs.values())
+    except Exception as e:
+        errors.append(e)
+    try:
+        return fetch_eightfold({"company": "Microsoft", "domain": "microsoft.com",
+                                "bases": ["https://apply.careers.microsoft.com", "https://jobs.careers.microsoft.com"]})
+    except Exception as e:
+        errors.append(e)
+    raise errors[-1]
+
+
+def fetch_lever(src):
+    url = f"{src['api']}/v0/postings/{src['account']}?mode=json"
+    res = json.loads(http(url, headers={"Accept": "application/json"}))
+    out = []
+    for p in res:
+        cat = p.get("categories", {}) or {}
+        locs = [cat.get("location", "")] + list(cat.get("allLocations") or [])
+        out.append({
+            "id": f"{src['company']}:{p.get('id')}",
+            "title": p.get("text", ""),
+            "url": p.get("hostedUrl", ""),
+            "location": "; ".join(dict.fromkeys(l for l in locs if l)),
+            # ב-Lever סוג המשרה (Student) מופיע ב-commitment ולא תמיד בכותרת
+            "description": (cat.get("team", "") + " " + p.get("descriptionPlain", ""))[:3000],
+            "commitment": cat.get("commitment", ""),
+        })
+    return out
 
 
 def fetch_amazon(src):
@@ -277,13 +373,18 @@ def fetch_links(src):
             if len(text) < 4:
                 text = urllib.parse.unquote(full.rstrip("/").split("/")[-1])
                 text = re.sub(r"^\d+-", "", text).replace("-", " ")
+            loc = ""
+            if src.get("loc_pattern"):
+                lm = re.search(src["loc_pattern"], tail, re.I | re.S)
+                if lm:
+                    loc = re.sub(r"\s+", " ", strip_tags(lm.group(1))).strip()
             jobs[full] = {"id": f"{src['company']}:{full}", "title": text[:200], "url": full,
-                          "location": "", "description": ""}
+                          "location": loc, "description": ""}
     return list(jobs.values())
 
 
-FETCHERS = {"workday": fetch_workday, "eightfold": fetch_eightfold,
-            "amazon": fetch_amazon, "links": fetch_links}
+FETCHERS = {"workday": fetch_workday, "eightfold": fetch_eightfold, "microsoft": fetch_microsoft,
+            "lever": fetch_lever, "amazon": fetch_amazon, "links": fetch_links}
 
 
 # ---------------------------------------------------------------------------
