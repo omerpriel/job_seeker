@@ -94,6 +94,11 @@
    "title": "Hardware Engineering Student",
    "url": "https://jobs.apple.com/en-il/details/200676938-1451/hardware-engineering-student",
    "first_seen": "2026-11-30T18:05+02:00"
+  },
+  "Apple:https://jobs.apple.com/en-il/details/200697196-0865/camera-system-student": {
+   "title": "Camera System Student",
+   "url": "https://jobs.apple.com/en-il/details/200697196-0865/camera-system-student",
+   "first_seen": "2026-12-01T13:42+02:00"
   }
  },
  "failures": {
@@ -102,8 +107,8 @@
   "Marvell": 0,
   "Broadcom": 0,
   "KLA": 0,
-  "Qualcomm": 2,
-  "Microsoft": 1,
+  "Qualcomm": 0,
+  "Microsoft": 0,
   "Amazon": 0,
   "Google": 0,
   "Apple": 0,
