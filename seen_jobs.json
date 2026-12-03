@@ -102,13 +102,13 @@
   }
  },
  "failures": {
-  "Intel": 0,
+  "Intel": 1,
   "NVIDIA": 0,
   "Marvell": 0,
   "Broadcom": 0,
   "KLA": 0,
   "Qualcomm": 0,
-  "Microsoft": 4,
+  "Microsoft": 5,
   "Amazon": 0,
   "Google": 0,
   "Apple": 0,
