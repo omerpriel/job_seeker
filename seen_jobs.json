@@ -99,16 +99,21 @@
    "title": "Camera System Student",
    "url": "https://jobs.apple.com/en-il/details/200697196-0865/camera-system-student",
    "first_seen": "2026-12-01T13:42+02:00"
+  },
+  "Amazon:10619929": {
+   "title": "Data Engineer Intern",
+   "url": "https://www.amazon.jobs/en/jobs/10619929/data-engineer-intern",
+   "first_seen": "2026-12-03T15:56+02:00"
   }
  },
  "failures": {
-  "Intel": 1,
+  "Intel": 0,
   "NVIDIA": 0,
   "Marvell": 0,
   "Broadcom": 0,
   "KLA": 0,
   "Qualcomm": 0,
-  "Microsoft": 5,
+  "Microsoft": 6,
   "Amazon": 0,
   "Google": 0,
   "Apple": 0,
