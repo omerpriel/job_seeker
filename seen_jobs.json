@@ -129,6 +129,11 @@
    "title": "Formal Verification student",
    "url": "https://jobs.apple.com/en-il/details/200697678-1451/formal-verification-student",
    "first_seen": "2026-12-13T16:23+02:00"
+  },
+  "Amazon:10629362": {
+   "title": "Data Center Engineering Operations Technician - 2027 Internship, DCEO",
+   "url": "https://www.amazon.jobs/en/jobs/10629362/data-center-engineering-operations-technician-2027-internship-dceo",
+   "first_seen": "2026-12-15T17:11+02:00"
   }
  },
  "failures": {
@@ -137,8 +142,8 @@
   "Marvell": 0,
   "Broadcom": 0,
   "KLA": 0,
-  "Qualcomm": 1,
-  "Microsoft": 0,
+  "Qualcomm": 0,
+  "Microsoft": 1,
   "Amazon": 0,
   "Google": 0,
   "Apple": 0,
