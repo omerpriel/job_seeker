@@ -139,6 +139,11 @@
    "title": "FY27 Intern - RF & Digital HW Intern - Kfar Netter",
    "url": "https://careers.qualcomm.com/careers/job/446722712848",
    "first_seen": "2026-12-15T18:59+02:00"
+  },
+  "Qualcomm:446722756792": {
+   "title": "FY27 Intern - Firmware Engineer Intern | 5G/6G Modem FW/RF - Hod Hasharon",
+   "url": "https://careers.qualcomm.com/careers/job/446722756792",
+   "first_seen": "2026-12-17T08:44+02:00"
   }
  },
  "failures": {
@@ -147,8 +152,8 @@
   "Marvell": 0,
   "Broadcom": 0,
   "KLA": 0,
-  "Qualcomm": 1,
-  "Microsoft": 3,
+  "Qualcomm": 0,
+  "Microsoft": 4,
   "Amazon": 0,
   "Google": 0,
   "Apple": 0,
