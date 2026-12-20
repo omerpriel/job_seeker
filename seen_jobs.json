@@ -144,6 +144,11 @@
    "title": "FY27 Intern - Firmware Engineer Intern | 5G/6G Modem FW/RF - Hod Hasharon",
    "url": "https://careers.qualcomm.com/careers/job/446722756792",
    "first_seen": "2026-12-17T08:44+02:00"
+  },
+  "KLA:/job/Migdal-Haemek-Israel/NPI-Supply-Chain-Department-Student_2644470-1": {
+   "title": "NPI Supply Chain Department Student",
+   "url": "https://kla.wd1.myworkdayjobs.com/Search/job/Migdal-Haemek-Israel/NPI-Supply-Chain-Department-Student_2644470-1",
+   "first_seen": "2026-12-20T11:04+02:00"
   }
  },
  "failures": {
@@ -152,8 +157,8 @@
   "Marvell": 0,
   "Broadcom": 0,
   "KLA": 0,
-  "Qualcomm": 1,
-  "Microsoft": 1,
+  "Qualcomm": 2,
+  "Microsoft": 0,
   "Amazon": 0,
   "Google": 0,
   "Apple": 0,
