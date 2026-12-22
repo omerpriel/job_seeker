@@ -149,6 +149,11 @@
    "title": "NPI Supply Chain Department Student",
    "url": "https://kla.wd1.myworkdayjobs.com/Search/job/Migdal-Haemek-Israel/NPI-Supply-Chain-Department-Student_2644470-1",
    "first_seen": "2026-12-20T11:04+02:00"
+  },
+  "Amazon:10612746": {
+   "title": "Verification Student",
+   "url": "https://www.amazon.jobs/en/jobs/10612746/verification-student",
+   "first_seen": "2026-12-22T16:42+02:00"
   }
  },
  "failures": {
@@ -158,7 +163,7 @@
   "Broadcom": 0,
   "KLA": 0,
   "Qualcomm": 0,
-  "Microsoft": 0,
+  "Microsoft": 1,
   "Amazon": 0,
   "Google": 0,
   "Apple": 0,
