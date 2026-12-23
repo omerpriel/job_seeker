@@ -154,6 +154,11 @@
    "title": "Verification Student",
    "url": "https://www.amazon.jobs/en/jobs/10612746/verification-student",
    "first_seen": "2026-12-22T16:42+02:00"
+  },
+  "NVIDIA:/job/Israel-Tel-Aviv/Security-and-Networking-Research-Student--Data-Science-and-AI_JR2030858": {
+   "title": "Security and Networking Research Student, Data Science and AI",
+   "url": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite/job/Israel-Tel-Aviv/Security-and-Networking-Research-Student--Data-Science-and-AI_JR2030858",
+   "first_seen": "2026-12-23T10:50+02:00"
   }
  },
  "failures": {
@@ -163,7 +168,7 @@
   "Broadcom": 0,
   "KLA": 0,
   "Qualcomm": 0,
-  "Microsoft": 0,
+  "Microsoft": 1,
   "Amazon": 0,
   "Google": 0,
   "Apple": 0,
