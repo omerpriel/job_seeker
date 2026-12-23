@@ -163,7 +163,7 @@
   "Broadcom": 0,
   "KLA": 0,
   "Qualcomm": 0,
-  "Microsoft": 0,
+  "Microsoft": 1,
   "Amazon": 0,
   "Google": 0,
   "Apple": 0,
@@ -174,5 +174,5 @@
   "IAI": 0
  },
  "initialized": true,
- "last_run_day": "2026-12-22"
+ "last_run_day": "2026-12-23"
 }
