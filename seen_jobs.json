@@ -167,8 +167,8 @@
   "Marvell": 0,
   "Broadcom": 0,
   "KLA": 0,
-  "Qualcomm": 1,
-  "Microsoft": 5,
+  "Qualcomm": 2,
+  "Microsoft": 6,
   "Amazon": 0,
   "Google": 0,
   "Apple": 0,
@@ -179,5 +179,5 @@
   "IAI": 0
  },
  "initialized": true,
- "last_run_day": "2026-12-25"
+ "last_run_day": "2026-12-26"
 }
